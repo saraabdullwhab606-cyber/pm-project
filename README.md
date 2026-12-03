@@ -9,7 +9,7 @@
 
 A sports networking platform concept designed to connect athletes with clubs, coaches, scouts, and sponsors through one professional digital ecosystem.
 
-[**Explore the Interactive Prototype**](https://sportsphere-liard.vercel.app/)
+[**Explore the Interactive Prototype**](https://malakgalall.github.io/pm-project/)
 
 <br />
 
