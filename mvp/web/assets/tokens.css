@@ -1,0 +1,96 @@
+/* SportSphere design tokens.
+ * Every colour, radius, shadow and type size in the interface comes from here.
+ * Change a value in this file and the whole app follows; no behaviour lives here.
+ */
+:root {
+  /* ground */
+  --navy-950:#030B1C;
+  --navy-900:#05122E;
+  --navy-850:#071A3D;
+  --navy-800:#0A2149;
+  --navy-750:#0D2A5C;
+  --navy-700:#123470;
+
+  /* accent */
+  --blue-600:#1257E0;
+  --blue-500:#1B6BFF;
+  --blue-400:#3D8BFF;
+  --blue-300:#6FB0FF;
+  --cyan-200:#BFE3FF;
+  --cyan-100:#E4F2FF;
+
+  /* text: near-white on navy, never mid-grey */
+  --text:#FFFFFF;
+  --text-soft:#D9E4F6;
+  --text-muted:#A8BCD9;
+  --text-faint:#7E93B4;
+
+  /* surfaces */
+  --surface:rgba(12, 34, 72, .72);
+  --surface-raised:rgba(16, 42, 88, .86);
+  --surface-solid:#0A2149;
+  --surface-input:rgba(6, 20, 46, .78);
+  --line:rgba(133, 174, 245, .18);
+  --line-strong:rgba(133, 174, 245, .34);
+
+  /* state */
+  --success:#3DDC97;
+  --warning:#FFC46B;
+  --danger:#FF7A6B;
+  --success-soft:rgba(61, 220, 151, .14);
+  --warning-soft:rgba(255, 196, 107, .14);
+  --danger-soft:rgba(255, 122, 107, .14);
+  --info-soft:rgba(27, 107, 255, .16);
+
+  /* glow and depth */
+  --glow-sm:0 0 0 1px rgba(111,176,255,.18), 0 8px 24px rgba(2,8,23,.45);
+  --glow-md:0 12px 34px rgba(2,8,23,.55), 0 0 28px rgba(27,107,255,.16);
+  --glow-primary:0 8px 26px rgba(27,107,255,.42);
+  --ring-focus:0 0 0 3px rgba(27,107,255,.38);
+  --halo:radial-gradient(60% 60% at 50% 0%, rgba(27,107,255,.28), transparent 70%);
+
+  /* radius */
+  --radius-xs:6px;
+  --radius-sm:9px;
+  --radius-md:13px;
+  --radius-lg:18px;
+  --radius-xl:24px;
+  --radius-pill:999px;
+
+  /* type */
+  --font-display:"Barlow", "Helvetica Neue", Arial, sans-serif;
+  --font-body:"Barlow", "Helvetica Neue", Arial, sans-serif;
+  --font-numeric:"Barlow Condensed", "Barlow", sans-serif;
+
+  --fs-2xs:10px;
+  --fs-xs:11px;
+  --fs-sm:12px;
+  --fs-md:13px;
+  --fs-lg:15px;
+  --fs-xl:18px;
+  --fs-2xl:24px;
+  --fs-3xl:32px;
+  --fs-4xl:42px;
+  --fs-hero:72px;
+
+  --lh-tight:1.1;
+  --lh-snug:1.35;
+  --lh-body:1.65;
+
+  --tracking-wide:.12em;
+  --tracking-tight:-.02em;
+
+  /* space */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:26px;
+  --space-7:34px;
+  --space-8:48px;
+
+  --sidebar-w:252px;
+  --topbar-h:66px;
+  --page-max:1440px;
+}
