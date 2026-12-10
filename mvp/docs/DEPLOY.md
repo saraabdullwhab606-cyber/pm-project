@@ -27,8 +27,8 @@ Nothing in this document has been run yet. It is the ordered plan, ready to exec
 ### 1. Database (Supabase)
 
 1. Create a project. Region closest to the users (EU or Middle East for Egypt). Save the database password in the password manager.
-2. Project Settings > Database > Connection string > **Session pooler**. Session mode keeps a connection for the life of a request, which is what a transaction-per-request API wants; the transaction pooler also works but session mode is the safer default for this workload. You can give the connection either way:
-   - as one string, `DATABASE_URL='postgres://user:password@host:5432/postgres'` (a password with symbols has to be percent-encoded by hand), or
+2. Project Settings > Database > Connection string > **Transaction pooler**, port **6543**. Use the transaction pooler, not the session pooler: the session pooler allows only 15 client connections per project, and every warm serverless instance holds one for as long as it lives, so a handful of concurrent visitors exhausts it and the whole app starts returning 500s until the pool drains. The transaction pooler multiplexes many app connections onto a few database ones and does not have that ceiling. The app's queries are all transaction-scoped (`set local role` plus transaction-local settings), so they run unchanged in transaction mode. You can give the connection either way:
+   - as one string, `DATABASE_URL='postgres://user:password@host:6543/postgres'` (a password with symbols has to be percent-encoded by hand), or
    - as the parts the pooler panel shows separately: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`. `config.js` builds and escapes the URL at run time, so nothing has to be encoded by hand. If both are present, `DATABASE_URL` wins.
 3. From a machine with the repository and Node 20, point the app at it and apply the migrations:
 
@@ -57,7 +57,7 @@ Nothing in this document has been run yet. It is the ordered plan, ready to exec
 5. Create the project from the repository. Framework preset: **Other**. Root directory: the repository root.
 6. Project settings > Environment Variables, for Production (and Preview if wanted):
 
-   - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` — the session-pooler parts from step 2 (or `DATABASE_URL` instead, as one string)
+   - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` — the transaction-pooler parts from step 2, with `DB_PORT=6543` (or `DATABASE_URL` instead, as one string)
    - `SESSION_SECRET` — a fresh `openssl rand -hex 32`
    - `NODE_ENV` — `production`
    - `FEATURE_COACH_SCOUT` — `on` unless the role is withdrawn
@@ -103,7 +103,7 @@ are recorded here.
 | --- | --- |
 | Supabase organization | SportSphere, Free plan |
 | Supabase project | `sportsphere`, region eu-west-1 (Ireland); the project ref is in the Supabase dashboard |
-| Database connection | session pooler on port 5432, user `postgres.<project-ref>`, database `postgres`; the full string is in the Supabase dashboard |
+| Database connection | transaction pooler on port 6543, user `postgres.<project-ref>`, database `postgres`; the session pooler on 5432 is capped at 15 client connections and ran the database out of them under a handful of concurrent visitors, so it is not used; the full string is in the Supabase dashboard |
 | Migrations | `schema.sql`, `functions.sql`, `policies.sql`, `safety.sql` applied, recorded in `schema_migrations` |
 | Administrator | the project owner's account, held in the password manager |
 | Vercel | team `SportSphere`, Hobby plan (no card, no trial) |
