@@ -1,0 +1,27 @@
+{
+  "name": "sportsphere-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SportSphere MVP \u2014 verified organisations post opportunities, athletes apply once, organisations shortlist.",
+  "scripts": {
+    "dev": "node server/index.js",
+    "start": "node server/index.js",
+    "build": "node scripts/build-info.mjs",
+    "db:migrate": "node db/migrate.js",
+    "db:status": "node db/migrate.js --status",
+    "db:reset": "node db/migrate.js --reset --seed",
+    "db:seed": "node db/migrate.js --seed",
+    "admin:create": "node scripts/create-admin.mjs",
+    "test": "node tests/rls.test.mjs",
+    "test:loop": "node tests/loop.smoke.mjs",
+    "test:deploy": "node tests/deploy.smoke.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

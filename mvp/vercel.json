@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/build-info.mjs",
+  "installCommand": "npm ci",
+  "outputDirectory": "web",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30,
+      "includeFiles": "build-info.json"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [{ "key": "cache-control", "value": "no-store" }]
+    }
+  ]
+}

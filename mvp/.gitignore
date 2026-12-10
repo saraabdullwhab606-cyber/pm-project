@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+
+# local configuration and secrets
+.env
+.env.*
+!.env.example
+.vercel
+
+# local data and build output
+.data/
+build-info.json
+*.log
+
+# editor and OS leftovers
+.DS_Store
