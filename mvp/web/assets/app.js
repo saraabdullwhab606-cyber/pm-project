@@ -255,14 +255,14 @@
         <div class="field"><label for="s-password">Password</label><input class="input" id="s-password" name="password" type="password" required autocomplete="${isLogin ? 'current-password' : 'new-password'}">
           ${isLogin ? '' : '<small>At least 8 characters.</small>'}</div>
         ${isLogin ? '' : `
-          <div class="field"><label for="s-name">Full name <span class="muted" style="font-weight:400">(not needed for an organisation)</span></label><input class="input" id="s-name" name="displayName"></div>
+          <div class="field"><label for="s-name">Full name</label><input class="input" id="s-name" name="displayName"></div>
           <div class="field" data-role-field="organisation" hidden><label for="s-org">Organisation name</label><input class="input" id="s-org" name="orgName"></div>
           <div class="field" data-role-field="organisation" hidden><label for="s-orgtype">Organisation type</label>
             <select class="select" id="s-orgtype" name="orgType"><option value="club">Club</option><option value="sponsor">Sponsor</option></select></div>
           <div class="field" data-role-field="athlete" hidden><label for="s-dob">Date of birth</label><input class="input" id="s-dob" name="dateOfBirth" type="date"></div>
           <div class="field" data-role-field="athlete" hidden><label for="s-guardian">Guardian email (required under 18)</label><input class="input" id="s-guardian" name="guardianEmail" type="email"><small>An athlete under 18 needs a guardian email before the account can apply.</small></div>
-          <div class="field" data-role-field="athlete" hidden><label for="s-position">Position</label><input class="input" id="s-position" name="position" placeholder="e.g. Right winger"></div>
-          <div class="field" data-role-field="athlete" hidden><label for="s-city">City</label><input class="input" id="s-city" name="city"></div>`}
+          <div class="field" data-role-field="athlete coach_scout" hidden><label for="s-position">Position</label><input class="input" id="s-position" name="position" placeholder="e.g. Right winger"></div>
+          <div class="field" data-role-field="athlete coach_scout organisation" hidden><label for="s-city">City</label><input class="input" id="s-city" name="city"></div>`}
         <div class="form-error" data-form-error hidden></div>
         <button class="btn btn-primary" type="submit">${isLogin ? 'Sign in' : 'Create account'} ${svg('arrow', 14)}</button>
       </form>
@@ -314,16 +314,25 @@
       const counts = await Promise.all(opps.map((o) => api(`/api/opportunities/${o.id}/applications`).catch(() => [])));
       const applicants = counts.reduce((n, list) => n + list.length, 0);
       const verified = org.profile.verified;
-      return `${pageHead('Your workspace', `Good to see you, ${esc(name)}.`, 'Your live opportunities, the applicants waiting for a decision, and your verification state.',
+      const orgName = (state.me.profile?.name || '').trim();
+      const latestRequest = org.requests[0];
+      const verificationState = verified ? 'Verified'
+        : latestRequest ? (latestRequest.status === 'pending' ? 'Pending' : latestRequest.status === 'rejected' ? 'Rejected' : 'Submitted')
+        : 'Not requested';
+      const verificationNote = verified ? `Since ${niceDate(org.profile.verified_at)}`
+        : latestRequest ? (latestRequest.status === 'pending' ? 'Waiting for an administrator'
+          : latestRequest.status === 'rejected' ? 'You can submit again' : 'Reviewed by an administrator')
+        : 'Nothing submitted yet';
+      return `${pageHead('Your workspace', orgName ? `Welcome back, ${esc(orgName)}.` : 'Welcome back.', 'Your live opportunities, the applicants waiting for a decision, and your verification state.',
         verified ? `<a class="btn btn-primary" href="#/post-opportunity">${svg('plus', 15)} Post an opportunity</a>` : `<a class="btn btn-primary" href="#/organisation">${svg('shield', 15)} Get verified</a>`)}
-        ${verified ? '' : `<section class="card card-pad" style="margin-bottom:18px"><div class="panel-head" style="padding:0"><h3>Verification needed before you can post</h3>${statusBadge(org.requests[0]?.status || 'none')}</div>
+        ${verified ? '' : `<section class="card card-pad" style="margin-bottom:18px"><div class="panel-head" style="padding:0"><h3>Verification needed before you can post</h3>${latestRequest ? statusBadge(latestRequest.status) : badge('Not requested', 'gray')}</div>
           <p class="muted" style="font-size:12px;margin:8px 0 12px">Only a verified organisation can publish an opportunity. That rule is enforced by the database, not the screen.</p>
           <a class="btn btn-secondary" href="#/organisation">Open verification</a></section>`}
         <div class="metric-grid">
           <div class="card metric-card"><div class="metric-label">Live opportunities</div><div class="metric-value">${opps.filter((o) => o.status === 'open').length}</div><div class="metric-foot">Visible to athletes</div></div>
           <div class="card metric-card"><div class="metric-label">Applicants</div><div class="metric-value">${applicants}</div><div class="metric-foot">Across all your opportunities</div></div>
           <div class="card metric-card"><div class="metric-label">Shortlisted</div><div class="metric-value">${shortlist.length}</div><div class="metric-foot">Players you saved</div></div>
-          <div class="card metric-card"><div class="metric-label">Verification</div><div class="metric-value" style="font-size:22px">${verified ? 'Verified' : 'Pending'}</div><div class="metric-foot">${verified ? `Since ${niceDate(org.profile.verified_at)}` : 'Reviewed by an administrator'}</div></div>
+          <div class="card metric-card"><div class="metric-label">Verification</div><div class="metric-value" style="font-size:22px">${verificationState}</div><div class="metric-foot">${verificationNote}</div></div>
         </div>
         <section class="card" style="margin-top:19px"><div class="panel-head"><h3>Your opportunities</h3><a class="text-link" href="#/opportunities">Manage all</a></div>
           <div class="panel-body"><div class="stack">${opps.length ? opps.map((o, i) => `<div class="application-row"><span class="org-mark">${esc(initials(o.org))}</span>
@@ -879,6 +888,7 @@
         <a class="btn btn-secondary" href="#/dashboard">Back to overview</a></div>`);
     }
     app.innerHTML = content;
+    if ($('#s-role')) syncRoleFields();
   }
 
   // ------------------------------------------------------------------ events
@@ -1028,8 +1038,20 @@
   function syncRoleFields() {
     const role = $('#s-role')?.value;
     document.querySelectorAll('[data-role-field]').forEach((el) => {
-      el.hidden = el.dataset.roleField !== role;
+      // A field may belong to more than one role; the attribute lists them.
+      const show = el.dataset.roleField.split(/\s+/).includes(role);
+      el.hidden = !show;
+      // .field sets display, which beats the hidden attribute, so hide it here too.
+      el.style.display = show ? '' : 'none';
     });
+    const positionInput = document.querySelector('#s-position');
+    if (positionInput) {
+      positionInput.placeholder = role === 'coach_scout' ? 'e.g. Head coach' : 'e.g. Right winger';
+    }
+    const nameLabel = document.querySelector('label[for="s-name"]');
+    if (nameLabel) {
+      nameLabel.textContent = role === 'organisation' ? 'Contact name' : 'Full name';
+    }
   }
 
   function formError(form, message) {
