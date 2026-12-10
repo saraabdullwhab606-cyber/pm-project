@@ -268,7 +268,6 @@
       </form>
       ${!isLogin && !coachScoutOn() ? '<p class="muted" style="font-size:11px;margin-top:10px">Coach and scout accounts are post-MVP and are not offered here.</p>' : ''}
       <p class="muted auth-alt">${isLogin ? `New here? <a class="text-link" href="#/signup">Create an account</a> · <a class="text-link" href="#/forgot">Forgot your password?</a>` : `Already registered? <a class="text-link" href="#/login">Log in</a>`}</p>
-      ${isLogin ? `<p class="muted demo-hint">Demo accounts use the password <code>SportSphere#2026</code>.</p>` : ''}
     </div></div>`;
   }
 
